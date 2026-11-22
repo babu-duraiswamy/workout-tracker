@@ -423,6 +423,7 @@ export default async function Home({
                     <Link
                       key={f.key}
                       href={href(range, f.key)}
+                      scroll={false}
                       aria-current={filter === f.key ? "page" : undefined}
                       className={`rounded-full px-3 py-1 font-medium transition ${
                         filter === f.key
