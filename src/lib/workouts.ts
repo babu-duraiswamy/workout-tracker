@@ -125,7 +125,7 @@ export function activityKind(activity: string): ActivityKind {
   if (/stretch/.test(a)) return "stretch";
   if (/cycl|bike/.test(a)) return "cycle";
   if (/swim/.test(a)) return "swim";
-  if (/weight|lift|gym|push|pull|strength/.test(a)) return "lift";
+  if (/weight|lift|gym|push|pull|strength|\bkg\b|dumbbell/.test(a)) return "lift";
   if (/dance|zumba/.test(a)) return "dance";
   if (/plank|core|abs|sit-?up/.test(a)) return "core";
   if (/stair|climb/.test(a)) return "climb";

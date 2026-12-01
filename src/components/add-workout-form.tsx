@@ -3,6 +3,7 @@
 import { Minus, PartyPopper, Plus, Repeat, Timer } from "lucide-react";
 import { useActionState, useState } from "react";
 import { ActivityIcon } from "@/components/activity-icon";
+import { VoiceInput } from "@/components/voice-input";
 import { addWorkout, type AddState } from "@/app/actions";
 import {
   ACTIVITIES,
@@ -100,6 +101,14 @@ export function AddWorkoutForm({ today }: { today: string }) {
           Pick what you did, then how much.
         </p>
       </div>
+
+      <VoiceInput
+        onResult={(w) => {
+          setActivity(w.activity);
+          setUnit(w.unit);
+          setAmount(String(w.amount));
+        }}
+      />
 
       <input type="hidden" name="activity" value={activity} />
       <input type="hidden" name="unit" value={unit} />
