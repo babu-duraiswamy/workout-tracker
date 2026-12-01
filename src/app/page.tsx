@@ -25,9 +25,11 @@ import { Avatar, TONES, type Tone } from "@/components/avatar";
 import { DeleteButton } from "@/components/delete-button";
 import { GoalRing } from "@/components/goal-ring";
 import { Heatmap } from "@/components/heatmap";
+import { InstallButton } from "@/components/install-button";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { TrendChart } from "@/components/trend-chart";
 import { db, schema } from "@/db";
+import { displayName, greetingName } from "@/lib/names";
 import {
   activityBreakdown,
   currentStreak,
@@ -62,10 +64,6 @@ const FILTERS = [
   { key: "them", label: "Them" },
 ] as const;
 type Filter = (typeof FILTERS)[number]["key"];
-
-function displayName(name: string | null, email: string): string {
-  return name?.trim() || email.split("@")[0] || "Someone";
-}
 
 /** Link that keeps the other query parameter, leaving defaults out of the URL. */
 function href(range: RangeKey, who: Filter): string {
@@ -189,23 +187,26 @@ export default async function Home({
               <GreetingIcon />
               {greeting()}
             </p>
-            <h1 className="truncate text-3xl font-bold tracking-tight">{myName.split(" ")[0]}</h1>
+            <h1 className="truncate text-3xl font-bold tracking-tight">{greetingName(myName)}</h1>
             <p className="mt-0.5 text-xs text-white/80">{formatUK(today)}</p>
           </div>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/login" });
-            }}
-          >
-            <button
-              type="submit"
-              className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-white/30"
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/login" });
+              }}
             >
-              <LogOut aria-hidden="true" className="size-4" />
-              Sign out
-            </button>
-          </form>
+              <button
+                type="submit"
+                className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-white/30"
+              >
+                <LogOut aria-hidden="true" className="size-4" />
+                Sign out
+              </button>
+            </form>
+            <InstallButton />
+          </div>
         </div>
         <div className="relative mt-5 flex flex-wrap gap-2 text-sm font-bold">
           <span

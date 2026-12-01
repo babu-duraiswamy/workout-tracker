@@ -12,6 +12,8 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "Tandem",
   description: "Move together, wherever you are. A shared workout log for two.",
+  appleWebApp: { capable: true, title: "Tandem", statusBarStyle: "black-translucent" },
+  icons: { apple: "/pwa-icon/180" },
 };
 
 export const viewport: Viewport = {
