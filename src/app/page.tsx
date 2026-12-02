@@ -23,6 +23,7 @@ import { AddWorkoutForm } from "@/components/add-workout-form";
 import { APP_NAME, BrandMark } from "@/components/brand";
 import { Avatar, TONES, type Tone } from "@/components/avatar";
 import { DeleteButton } from "@/components/delete-button";
+import { EditEntry } from "@/components/edit-entry";
 import { GoalRing } from "@/components/goal-ring";
 import { Heatmap } from "@/components/heatmap";
 import { InstallButton } from "@/components/install-button";
@@ -571,6 +572,16 @@ export default async function Home({
                                         value={r.id}
                                         aria-label={`Select ${r.activity}`}
                                         className="hidden size-5 shrink-0 accent-rose-600 group-has-[#select-mode:checked]/log:block"
+                                      />
+                                      <EditEntry
+                                        entry={{
+                                          id: r.id,
+                                          activity: r.activity,
+                                          amount: r.amount,
+                                          unit: r.unit,
+                                          occurredOn: r.occurredOn,
+                                        }}
+                                        className="group-has-[#select-mode:checked]/log:hidden"
                                       />
                                       <DeleteButton
                                         id={r.id}

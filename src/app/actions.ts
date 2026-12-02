@@ -34,6 +34,28 @@ export async function addWorkout(_prev: AddState, formData: FormData): Promise<A
   return { ok: true };
 }
 
+/** Change an entry you logged: activity, amount, unit or date. Other people's entries are never touched. */
+export async function updateWorkout(id: string, input: unknown): Promise<AddState> {
+  const userId = await currentUserId();
+  if (!userId) return { error: "Your session has expired. Please sign in again." };
+  if (!z.uuid().safeParse(id).success) return { error: "That entry could not be found." };
+
+  const parsed = workoutInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+  }
+
+  const updated = await db
+    .update(schema.workouts)
+    .set(parsed.data)
+    .where(and(eq(schema.workouts.id, id), eq(schema.workouts.userId, userId)))
+    .returning({ id: schema.workouts.id });
+  if (updated.length === 0) return { error: "You can only change your own entries." };
+
+  revalidatePath("/");
+  return { ok: true };
+}
+
 /**
  * Tick a session of the 8-week plan. Saves a normal log entry, so the other person sees it too.
  * Ignores repeat taps, future dates, old dates and a kind that doesn't match that day's plan.

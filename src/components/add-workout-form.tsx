@@ -17,7 +17,7 @@ import {
 const initial: AddState = {};
 
 /** Typing "18112026" becomes "18/11/2026". */
-function autoSlash(value: string): string {
+export function autoSlash(value: string): string {
   const digits = value.replace(/\D/g, "").slice(0, 8);
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
