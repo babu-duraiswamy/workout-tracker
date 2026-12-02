@@ -124,6 +124,41 @@ describe("activityKind", () => {
     expect(activityKind("Resistance band (knee)")).toBe("band");
     expect(activityKind("Basketball")).toBe("other");
   });
+
+  it("gives every tile its own icon kind", () => {
+    const kinds = ACTIVITIES.map((a) => activityKind(a.activity));
+    expect(new Set(kinds).size).toBe(kinds.length);
+  });
+
+  it("tells apart the dumbbell and squat variations", () => {
+    const names = [
+      "Squats",
+      "Lateral Squats",
+      "Dumbbell biceps",
+      "Dumbbell Triceps",
+      "Dumbbell lateral rise",
+      "Dumbbell Shoulder",
+      "1.5 kg",
+    ];
+    const kinds = names.map(activityKind);
+    expect(new Set(kinds).size).toBe(names.length);
+    expect(kinds).toEqual([
+      "squat",
+      "lateralSquat",
+      "biceps",
+      "triceps",
+      "raise",
+      "shoulder",
+      "lift",
+    ]);
+  });
+
+  it("still recognises activities that no longer have a tile", () => {
+    expect(activityKind("Swimming")).toBe("swim");
+    expect(activityKind("Cycling")).toBe("cycle");
+    expect(activityKind("Dance")).toBe("dance");
+    expect(activityKind("Stairs")).toBe("climb");
+  });
 });
 
 describe("goalPercent", () => {

@@ -1,5 +1,6 @@
 import { count, desc, eq, gte } from "drizzle-orm";
 import {
+  ChevronDown,
   Flame,
   Flag,
   Hand,
@@ -57,6 +58,8 @@ export const dynamic = "force-dynamic";
 // Two years of history, so the "Year" view can compare with the year before.
 const HISTORY_DAYS = 730;
 const ROW_LIMIT = 5000;
+// Days with more entries than this start collapsed, so a varied day does not bury the log.
+const COLLAPSE_AFTER = 3;
 
 const CARD =
   "rounded-3xl border border-white/60 bg-white/70 p-4 shadow-lg shadow-orange-900/5 backdrop-blur dark:border-white/10 dark:bg-slate-900/60";
@@ -527,15 +530,40 @@ export default async function Home({
                         0,
                       );
                       return (
-                        <div key={date} className="grid gap-2">
-                          <h3 className="flex items-baseline justify-between px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                            {dayLabel(date, today)}
-                            {dayMins > 0 && (
-                              <span className="text-xs font-normal text-slate-500 tabular-nums">
-                                {dayMins} min
-                              </span>
-                            )}
-                          </h3>
+                        <details
+                          key={date}
+                          open={items.length <= COLLAPSE_AFTER}
+                          className="group/day grid gap-2"
+                        >
+                          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-1 py-1 select-none focus-visible:outline-2 focus-visible:outline-orange-500 [&::-webkit-details-marker]:hidden">
+                            <div className="min-w-0 flex-1">
+                              <h3 className="flex items-baseline justify-between text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                {dayLabel(date, today)}
+                                <span className="text-xs font-normal text-slate-500 tabular-nums">
+                                  {items.length} {items.length === 1 ? "entry" : "entries"}
+                                  {dayMins > 0 ? ` · ${dayMins} min` : ""}
+                                </span>
+                              </h3>
+                              {/* Collapsed: a row of icons shows what the day held. */}
+                              <div
+                                aria-hidden="true"
+                                className="mt-1.5 flex flex-wrap gap-1.5 group-open/day:hidden"
+                              >
+                                {items.map((r) => (
+                                  <span
+                                    key={r.id}
+                                    className={`grid size-8 place-items-center rounded-xl ${TONES[toneOf(r.userId)].chip}`}
+                                  >
+                                    <ActivityIcon activity={r.activity} className="size-4" />
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className="size-5 shrink-0 text-slate-500 transition group-open/day:rotate-180"
+                            />
+                          </summary>
                           <ul className="grid gap-2">
                             {items.map((r) => {
                               const tone = toneOf(r.userId);
@@ -594,7 +622,7 @@ export default async function Home({
                               );
                             })}
                           </ul>
-                        </div>
+                        </details>
                       );
                     })}
                   </div>

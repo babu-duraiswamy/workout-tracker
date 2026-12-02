@@ -81,6 +81,9 @@ function numberWordsToDigits(text: string): string {
   return out.join(" ");
 }
 
+/** Spoken names that no longer have a tile but still map to a stable activity name. */
+const VOICE_ONLY = [{ label: "Workout", activity: "Workout", unit: "min" as Unit }];
+
 const MIN_WORDS = /^(minutes?|mins?|min)$/;
 const REP_WORDS = /^(reps?|repetitions?|times)$/;
 const KG_WORDS = /^(kgs?|kilos?|kilograms?)$/;
@@ -132,7 +135,9 @@ export function parseVoiceWorkout(transcript: string): VoiceWorkout | null {
   if (!name) return null;
 
   const key = squash(name);
-  const known = ACTIVITIES.find((a) => squash(a.label) === key || squash(a.activity) === key);
+  const known = [...ACTIVITIES, ...VOICE_ONLY].find(
+    (a) => squash(a.label) === key || squash(a.activity) === key,
+  );
   const unit: Unit = MIN_WORDS.test(last)
     ? "min"
     : REP_WORDS.test(last)

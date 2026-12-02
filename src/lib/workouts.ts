@@ -19,8 +19,6 @@ export type ActivityOption = {
 export const ACTIVITIES: ActivityOption[] = [
   { label: "Walking", activity: "Walking", unit: "min" },
   { label: "Running", activity: "Running", unit: "min" },
-  { label: "Cycling", activity: "Cycling", unit: "min" },
-  { label: "Swimming", activity: "Swimming", unit: "min" },
   { label: "Squats", activity: "Squats", unit: "min" },
   { label: "Lunges", activity: "Lunges", unit: "reps" },
   { label: "Push-ups", activity: "Push-ups", unit: "reps" },
@@ -29,12 +27,9 @@ export const ACTIVITIES: ActivityOption[] = [
   { label: "Plank", activity: "Plank", unit: "min" },
   { label: "Knee band", activity: "Resistance band (knee)", unit: "reps" },
   { label: "Strength", activity: "Strength training", unit: "min" },
-  { label: "Workout", activity: "Workout", unit: "min" },
   { label: "Yoga", activity: "Yoga", unit: "min" },
   { label: "Stretching", activity: "Stretching", unit: "min" },
   { label: "Breathing", activity: "Breathing exercises", unit: "min" },
-  { label: "Dance", activity: "Dance", unit: "min" },
-  { label: "Stairs", activity: "Stairs", unit: "min" },
 ];
 
 /** One-tap amounts shown for each unit. Any other number can be typed. */
@@ -102,32 +97,55 @@ export function weeklyMinutesByUser(rows: WorkoutRow[], today: string): Map<stri
 export type ActivityKind =
   | "walk"
   | "run"
-  | "legs"
+  | "squat"
+  | "lateralSquat"
+  | "lunge"
+  | "pushup"
+  | "pullup"
+  | "situp"
+  | "plank"
   | "band"
-  | "mind"
+  | "biceps"
+  | "triceps"
+  | "raise"
+  | "shoulder"
+  | "lift"
+  | "yoga"
+  | "breathe"
   | "stretch"
   | "cycle"
   | "swim"
-  | "lift"
   | "dance"
-  | "core"
   | "climb"
   | "other";
 
-/** What sort of activity this is, matched by keyword. The UI maps each kind to an icon. */
+/**
+ * What sort of activity this is, matched by keyword. The UI maps each kind to its own icon.
+ * Specific names are checked before general ones ("Dumbbell biceps" is biceps, not just a lift).
+ */
 export function activityKind(activity: string): ActivityKind {
   const a = activity.toLowerCase();
+  if (/(lateral|side).*(squat|lunge)/.test(a)) return "lateralSquat";
+  if (/(lateral|side|front) (rise|raise)/.test(a)) return "raise";
+  if (/bicep|curl/.test(a)) return "biceps";
+  if (/tricep|dips?\b|skull/.test(a)) return "triceps";
+  if (/shoulder|overhead|\bpress\b/.test(a)) return "shoulder";
   if (/walk|steps|hike/.test(a)) return "walk";
   if (/run|jog/.test(a)) return "run";
-  if (/squat|lunge|leg/.test(a)) return "legs";
+  if (/lunge/.test(a)) return "lunge";
+  if (/squat|leg/.test(a)) return "squat";
   if (/knee|band/.test(a)) return "band";
-  if (/breath|meditat|yoga/.test(a)) return "mind";
+  if (/push/.test(a)) return "pushup";
+  if (/pull|\bchin/.test(a)) return "pullup";
+  if (/sit-?up|crunch|\babs\b|\bcore\b/.test(a)) return "situp";
+  if (/plank/.test(a)) return "plank";
+  if (/breath|meditat/.test(a)) return "breathe";
+  if (/yoga/.test(a)) return "yoga";
   if (/stretch/.test(a)) return "stretch";
   if (/cycl|bike/.test(a)) return "cycle";
   if (/swim/.test(a)) return "swim";
-  if (/weight|lift|gym|push|pull|strength|\bkg\b|dumbbell/.test(a)) return "lift";
+  if (/weight|lift|gym|strength|\bkg\b|dumbbell|barbell/.test(a)) return "lift";
   if (/dance|zumba/.test(a)) return "dance";
-  if (/plank|core|abs|sit-?up/.test(a)) return "core";
   if (/stair|climb/.test(a)) return "climb";
   return "other";
 }
