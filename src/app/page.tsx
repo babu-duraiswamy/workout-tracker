@@ -26,6 +26,8 @@ import { DeleteButton } from "@/components/delete-button";
 import { GoalRing } from "@/components/goal-ring";
 import { Heatmap } from "@/components/heatmap";
 import { InstallButton } from "@/components/install-button";
+import { PlanCard } from "@/components/plan-card";
+import { buildPlan } from "@/lib/plan";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { TrendChart } from "@/components/trend-chart";
 import { db, schema } from "@/db";
@@ -139,6 +141,23 @@ export default async function Home({
     .reduce((s, [, m]) => s + m, 0);
   const rangeTotal = myRange + theirRange;
 
+  // The 8-week plan is read from each person's own entries. Show the other person's week too.
+  const myPlan = buildPlan(
+    rows.filter((r) => r.userId === viewerId),
+    today,
+  );
+  const partnerId = people.find((id) => id !== viewerId);
+  const partnerPlan = partnerId
+    ? buildPlan(
+        rows.filter((r) => r.userId === partnerId),
+        today,
+      )
+    : null;
+  const partner =
+    partnerId && partnerPlan?.started
+      ? { name: nameOf(partnerId), weekDone: partnerPlan.weekDone }
+      : null;
+
   // What the other person did today, for the nudge banner.
   const theirToday = rows.filter((r) => r.occurredOn === today && r.userId !== viewerId);
   const myToday = rows.filter((r) => r.occurredOn === today && r.userId === viewerId);
@@ -247,6 +266,10 @@ export default async function Home({
       {/* One column on phones. From lg: logging and goals on the left, analytics and the log on the right. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
         <div className="grid gap-6">
+          <div className="animate-rise" style={{ animationDelay: "80ms" }}>
+            <PlanCard plan={myPlan} partner={partner} />
+          </div>
+
           <div className="animate-rise" style={{ animationDelay: "100ms" }}>
             <AddWorkoutForm today={today} />
           </div>

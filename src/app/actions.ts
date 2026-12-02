@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
-import { workoutInputSchema } from "@/lib/workouts";
+import { isTickable, planEntry, planKindFor, planSessionSchema } from "@/lib/plan";
+import { todayIST, workoutInputSchema } from "@/lib/workouts";
 
 export type AddState = { error?: string; ok?: boolean };
 
@@ -31,6 +32,36 @@ export async function addWorkout(_prev: AddState, formData: FormData): Promise<A
   await db.insert(schema.workouts).values({ ...parsed.data, userId });
   revalidatePath("/");
   return { ok: true };
+}
+
+/**
+ * Tick a session of the 8-week plan. Saves a normal log entry, so the other person sees it too.
+ * Ignores repeat taps, future dates, old dates and a kind that doesn't match that day's plan.
+ */
+export async function completePlanSession(kind: string, date: string): Promise<void> {
+  const userId = await currentUserId();
+  if (!userId) return;
+  const parsed = planSessionSchema.safeParse({ kind, date });
+  if (!parsed.success) return;
+  if (!isTickable(parsed.data.date, todayIST())) return;
+  if (planKindFor(parsed.data.date) !== parsed.data.kind) return;
+
+  const entry = planEntry(parsed.data.kind);
+  const [existing] = await db
+    .select({ id: schema.workouts.id })
+    .from(schema.workouts)
+    .where(
+      and(
+        eq(schema.workouts.userId, userId),
+        eq(schema.workouts.occurredOn, parsed.data.date),
+        eq(schema.workouts.activity, entry.activity),
+      ),
+    )
+    .limit(1);
+  if (!existing) {
+    await db.insert(schema.workouts).values({ ...entry, occurredOn: parsed.data.date, userId });
+  }
+  revalidatePath("/");
 }
 
 /** Anyone signed in can see the shared log, but only the person who logged an entry can remove it. */
