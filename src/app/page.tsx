@@ -275,7 +275,7 @@ export default async function Home({
           </div>
 
           <div className="animate-rise" style={{ animationDelay: "100ms" }}>
-            <AddWorkoutForm today={today} />
+            <AddWorkoutForm today={today} name={greetingName(myName)} />
           </div>
 
           <section aria-labelledby="goal-h" className="grid gap-3">

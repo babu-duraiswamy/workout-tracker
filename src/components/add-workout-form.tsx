@@ -3,7 +3,9 @@
 import { Minus, PartyPopper, Plus, Repeat, Timer } from "lucide-react";
 import { useActionState, useState } from "react";
 import { ActivityIcon } from "@/components/activity-icon";
+import { CheerButton } from "@/components/cheer-button";
 import { VoiceInput } from "@/components/voice-input";
+import type { CheerEntry } from "@/lib/cheer";
 import { addWorkout, type AddState } from "@/app/actions";
 import {
   ACTIVITIES,
@@ -48,15 +50,22 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-export function AddWorkoutForm({ today }: { today: string }) {
+export function AddWorkoutForm({ today, name }: { today: string; name: string }) {
   const [activity, setActivity] = useState("");
   const [unit, setUnit] = useState<Unit>("min");
   const [amount, setAmount] = useState("");
   const [dateText, setDateText] = useState(formatUK(today));
+  // The entry that was just saved, kept so the cheer card can describe it after the form resets.
+  const [last, setLast] = useState<{ entry: CheerEntry; when: string } | null>(null);
 
   async function submit(prev: AddState, formData: FormData): Promise<AddState> {
     const result = await addWorkout(prev, formData);
     if (result.ok) {
+      const loggedOn = parseUKDate(dateText);
+      setLast({
+        entry: { activity: activity.trim(), unit, amount: Number(amount) },
+        when: loggedOn ? formatUK(loggedOn) : "",
+      });
       setActivity("");
       setAmount("");
       setDateText(formatUK(today));
@@ -284,6 +293,8 @@ export function AddWorkoutForm({ today }: { today: string }) {
           </span>
         ) : null}
       </p>
+
+      {state.ok && last && <CheerButton entry={last.entry} name={name} when={last.when} />}
     </form>
   );
 }
