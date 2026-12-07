@@ -5,7 +5,8 @@
 import type { Unit } from "@/lib/workouts";
 
 export type CheerEntry = { activity: string; unit: Unit; amount: number };
-export type Cheer = { headline: string; detail: string };
+export type Cheer = { headline: string; detail: string; message?: string };
+export type CheerKind = "cheer" | "welcome-back";
 
 // Smallest amount for each tier, biggest first: [big, significant, solid].
 const TIERS: Record<Unit, [number, number, number]> = {
@@ -13,7 +14,15 @@ const TIERS: Record<Unit, [number, number, number]> = {
   reps: [50, 25, 10],
 };
 
-export function cheerFor(entry: CheerEntry): Cheer {
+export function cheerFor(entry: CheerEntry, kind: CheerKind = "cheer"): Cheer {
+  if (kind === "welcome-back") {
+    return {
+      headline: "Welcome back!",
+      message:
+        "Keeping going is tough when life throws other challenges at you. We are so glad you are back.",
+      detail: describe(entry),
+    };
+  }
   const [big, significant, solid] = TIERS[entry.unit];
   const headline =
     entry.amount >= big
@@ -23,6 +32,9 @@ export function cheerFor(entry: CheerEntry): Cheer {
         : entry.amount >= solid
           ? "Great job! That is a solid workout!"
           : "Nice! Every bit counts. You showed up!";
-  const detail = `${entry.activity} · ${entry.amount} ${entry.unit === "reps" ? "reps" : "min"}`;
-  return { headline, detail };
+  return { headline, detail: describe(entry) };
+}
+
+function describe(entry: CheerEntry): string {
+  return `${entry.activity} · ${entry.amount} ${entry.unit === "reps" ? "reps" : "min"}`;
 }

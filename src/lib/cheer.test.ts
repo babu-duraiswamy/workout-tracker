@@ -24,6 +24,13 @@ describe("cheerFor", () => {
     );
   });
 
+  it("has a welcome-back card that ignores the size of the effort", () => {
+    const c = cheerFor({ activity: "Walking", unit: "min", amount: 5 }, "welcome-back");
+    expect(c.headline).toBe("Welcome back!");
+    expect(c.message).toMatch(/glad you are back/);
+    expect(c.detail).toBe("Walking · 5 min");
+  });
+
   it("describes the entry", () => {
     expect(cheerFor({ activity: "1.5 kg", unit: "reps", amount: 10 }).detail).toBe(
       "1.5 kg · 10 reps",

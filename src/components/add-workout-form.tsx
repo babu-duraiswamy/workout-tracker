@@ -294,7 +294,12 @@ export function AddWorkoutForm({ today, name }: { today: string; name: string })
         ) : null}
       </p>
 
-      {state.ok && last && <CheerButton entry={last.entry} name={name} when={last.when} />}
+      {state.ok && last && (
+        <div className="flex flex-wrap justify-center gap-2">
+          <CheerButton entry={last.entry} name={name} when={last.when} />
+          <CheerButton entry={last.entry} name={name} when={last.when} kind="welcome-back" />
+        </div>
+      )}
     </form>
   );
 }

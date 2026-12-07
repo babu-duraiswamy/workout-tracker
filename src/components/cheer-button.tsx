@@ -2,7 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
-import { cheerFor, type CheerEntry } from "@/lib/cheer";
+import { cheerFor, type CheerEntry, type CheerKind } from "@/lib/cheer";
 
 const SIZE = 1080;
 
@@ -34,13 +34,18 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
-async function drawCard(entry: CheerEntry, name: string, when: string): Promise<Blob> {
+async function drawCard(
+  entry: CheerEntry,
+  name: string,
+  when: string,
+  kind: CheerKind,
+): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available.");
-  const { headline, detail } = cheerFor(entry);
+  const { headline, detail, message } = cheerFor(entry, kind);
 
   const bg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
   bg.addColorStop(0, "#fb923c");
@@ -84,8 +89,17 @@ async function drawCard(entry: CheerEntry, name: string, when: string): Promise<
   lines.forEach((l, i) => ctx.fillText(l, SIZE / 2, 440 + i * 104));
   ctx.shadowBlur = 0;
 
+  let bottom = 440 + lines.length * 104;
+  if (message) {
+    ctx.font = `600 48px ${sans}`;
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    const body = wrap(ctx, message, 800);
+    body.forEach((l, i) => ctx.fillText(l, SIZE / 2, bottom - 10 + i * 64));
+    bottom += body.length * 64;
+  }
+
   // The entry, on a white pill.
-  const pillY = 440 + lines.length * 104 + 50;
+  const pillY = bottom + 50;
   ctx.font = `700 54px ${sans}`;
   const pillW = Math.min(960, ctx.measureText(detail).width + 120);
   ctx.fillStyle = "#ffffff";
@@ -115,10 +129,12 @@ export function CheerButton({
   entry,
   name,
   when,
+  kind = "cheer",
 }: {
   entry: CheerEntry;
   name: string;
   when: string;
+  kind?: CheerKind;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -127,11 +143,12 @@ export function CheerButton({
     setBusy(true);
     setError("");
     try {
-      const blob = await drawCard(entry, name, when);
-      const file = new File([blob], `tandem-cheer-${entry.activity.replace(/\W+/g, "-")}.png`, {
+      const blob = await drawCard(entry, name, when, kind);
+      const file = new File([blob], `tandem-${kind}-${entry.activity.replace(/\W+/g, "-")}.png`, {
         type: "image/png",
       });
-      const text = `${cheerFor(entry).headline} ${cheerFor(entry).detail}`;
+      const c = cheerFor(entry, kind);
+      const text = [c.headline, c.message, c.detail].filter(Boolean).join(" ");
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text });
       } else {
@@ -161,7 +178,11 @@ export function CheerButton({
         className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-600/30 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 active:scale-95 disabled:opacity-60"
       >
         <Sparkles aria-hidden="true" className="size-4" />
-        {busy ? "Making your card…" : "Make a cheer card"}
+        {busy
+          ? "Making your card…"
+          : kind === "welcome-back"
+            ? "Make a welcome-back card"
+            : "Make a cheer card"}
       </button>
       {error && <p className="text-xs text-rose-700 dark:text-rose-400">{error}</p>}
     </div>
