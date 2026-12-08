@@ -16,6 +16,7 @@ import {
   MoveDownRight,
   MoveHorizontal,
   Music,
+  Video,
   RulerDimensionLine,
   StretchHorizontal,
   Target,
@@ -50,6 +51,7 @@ export const ICONS: Record<ActivityKind, LucideIcon> = {
   swim: Waves,
   dance: Music,
   climb: Mountain,
+  trainer: Video,
   other: Activity,
 };
 

@@ -17,6 +17,7 @@ export type ActivityOption = {
 
 /** Activities offered as tiles. The person picks one, then picks how much, separately. */
 export const ACTIVITIES: ActivityOption[] = [
+  { label: "Fitness Trainer", activity: "Workout with Fitness Trainer", unit: "min" },
   { label: "Walking", activity: "Walking", unit: "min" },
   { label: "Running", activity: "Running", unit: "min" },
   { label: "Squats", activity: "Squats", unit: "min" },
@@ -117,6 +118,7 @@ export type ActivityKind =
   | "swim"
   | "dance"
   | "climb"
+  | "trainer"
   | "other";
 
 /**
@@ -125,6 +127,7 @@ export type ActivityKind =
  */
 export function activityKind(activity: string): ActivityKind {
   const a = activity.toLowerCase();
+  if (/trainer|coach/.test(a)) return "trainer";
   if (/(lateral|side).*(squat|lunge)/.test(a)) return "lateralSquat";
   if (/(lateral|side|front) (rise|raise)/.test(a)) return "raise";
   if (/bicep|curl/.test(a)) return "biceps";
