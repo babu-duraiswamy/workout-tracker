@@ -124,6 +124,12 @@ describe("activityKind", () => {
     expect(activityKind("Resistance band (knee)")).toBe("band");
     expect(activityKind("Basketball")).toBe("other");
     expect(activityKind("Workout with Fitness Trainer")).toBe("trainer");
+    expect(["Table tennis", "Cricket", "Badminton", "Pickleball"].map(activityKind)).toEqual([
+      "tableTennis",
+      "cricket",
+      "badminton",
+      "pickleball",
+    ]);
   });
 
   it("gives every tile its own icon kind", () => {

@@ -28,6 +28,10 @@ export const ACTIVITIES: ActivityOption[] = [
   { label: "Plank", activity: "Plank", unit: "min" },
   { label: "Knee band", activity: "Resistance band (knee)", unit: "reps" },
   { label: "Strength", activity: "Strength training", unit: "min" },
+  { label: "Table tennis", activity: "Table tennis", unit: "min" },
+  { label: "Cricket", activity: "Cricket", unit: "min" },
+  { label: "Badminton", activity: "Badminton", unit: "min" },
+  { label: "Pickleball", activity: "Pickleball", unit: "min" },
   { label: "Yoga", activity: "Yoga", unit: "min" },
   { label: "Stretching", activity: "Stretching", unit: "min" },
   { label: "Breathing", activity: "Breathing exercises", unit: "min" },
@@ -119,6 +123,10 @@ export type ActivityKind =
   | "dance"
   | "climb"
   | "trainer"
+  | "tableTennis"
+  | "cricket"
+  | "badminton"
+  | "pickleball"
   | "other";
 
 /**
@@ -128,6 +136,10 @@ export type ActivityKind =
 export function activityKind(activity: string): ActivityKind {
   const a = activity.toLowerCase();
   if (/trainer|coach/.test(a)) return "trainer";
+  if (/table tennis|ping.?pong/.test(a)) return "tableTennis";
+  if (/cricket/.test(a)) return "cricket";
+  if (/badminton|shuttle/.test(a)) return "badminton";
+  if (/pickleball/.test(a)) return "pickleball";
   if (/(lateral|side).*(squat|lunge)/.test(a)) return "lateralSquat";
   if (/(lateral|side|front) (rise|raise)/.test(a)) return "raise";
   if (/bicep|curl/.test(a)) return "biceps";
